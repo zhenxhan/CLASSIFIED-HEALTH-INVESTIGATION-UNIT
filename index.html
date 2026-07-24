@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STI Intelligence Agency — Case Files</title>
+<style>
+/* ============================================================
+   TOKENS
+============================================================ */
+:root{
+  --bg:#070d18;
+  --bg2:#0d1a2e;
+  --bg3:#132844;
+  --panel:#0f2138;
+  --line:#1f4468;
+  --line-soft:#16324f;
+  --cyan:#3ddcff;
+  --cyan-dim:#1c8aab;
+  --teal:#17e0b0;
+  --gold:#ffc857;
+  --alpha:#4ea8ff;
+  --bravo:#ff9a52;
+  --wrong:#ff5d7a;
+  --text:#e8f3ff;
+  --text-dim:#8fa8c4;
+  --radius:16px;
+  --mono:'Consolas','SFMono-Regular','Courier New',monospace;
+  --sans:'Segoe UI',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;
+  background:
+    radial-gradient(ellipse at 20% -10%, #10406b33 0%, transparent 55%),
+    radial-gradient(ellipse at 90% 110%, #0d5c4a33 0%, transparent 55%),
+    var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+::selection{background:var(--cyan); color:#04121f;}
+button{font-family:inherit; cursor:pointer;}
+:focus-visible{outline:3px solid var(--gold); outline-offset:2px;}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.01ms !important; transition-duration:.01ms !important;}
+}
+
+/* ============================================================
+   LAYOUT SHELL
+============================================================ */
+#app{max-width:1200px; margin:0 auto; padding:18px 18px 60px;}
+.hidden{display:none !important;}
+
+/* top bar */
+#topbar{
+  display:flex; align-items:center; justify-content:space-between;
+  background:linear-gradient(180deg,var(--bg3),var(--panel));
+  border:1px solid var(--line); border-radius:var(--radius);
+  padding:12px 20px; margin-bottom:16px; position:relative; overflow:hidden;
+}
+#topbar::after{
+  content:''; position:absolute; left:-30%; top:0; bottom:0; width:30%;
+  background:linear-gradient(90deg,transparent,#3ddcff22,transparent);
+  animation:scan 5s linear infinite;
+}
+@keyframes scan{ from{left:-30%;} to{left:130%;} }
+.brand{display:flex; align-items:center; gap:10px; font-family:var(--mono); font-weight:700; letter-spacing:.5px;}
+.brand .dot{width:10px; height:10px; border-radius:50%; background:var(--teal); box-shadow:0 0 10px var(--teal); animation:pulse 1.6s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+.scoreboard{display:flex; gap:14px; align-items:center; flex-wrap:wrap;}
+.team-chip{
+  display:flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px;
+  border:1px solid var(--line); background:#0007; font-family:var(--mono); font-size:.85rem;
+}
+.team-chip.alpha{border-color:var(--alpha); color:var(--alpha);}
+.team-chip.bravo{border-color:var(--bravo); color:var(--bravo);}
+.team-chip.active{box-shadow:0 0 12px currentColor; font-weight:700;}
+#teacherToggle{
+  background:none; border:1px solid var(--line-soft); color:var(--text-dim);
+  border-radius:8px; padding:6px 10px; font-size:.75rem;
+}
+#teacherToggle:hover{color:var(--gold); border-color:var(--gold);}
+
+/* progress */
+#progressWrap{margin:0 0 18px;}
+#progressBar{height:10px; border-radius:999px; background:#0a1a2c; border:1px solid var(--line); overflow:hidden;}
+#progressFill{height:100%; width:0%; background:linear-gradient(90deg,var(--cyan),var(--teal)); transition:width .5s ease;}
+#missionTabs{display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;}
+.tab{
+  font-family:var(--mono); font-size:.68rem; padding:4px 8px; border-radius:6px 6px 0 0;
+  background:var(--bg2); border:1px solid var(--line-soft); color:var(--text-dim);
+}
+.tab.done{color:var(--teal); border-color:var(--teal);}
+.tab.current{color:var(--gold); border-color:var(--gold); background:var(--bg3);}
+
+/* screens */
+.screen{animation:fadeIn .4s ease;}
+@keyframes fadeIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+/* start screen */
+#screen-start{text-align:center; padding:40px 20px;}
+.title-anim{
+  font-family:var(--mono); font-size:clamp(1.8rem,5vw,3.2rem); font-weight:800; letter-spacing:1px;
+  background:linear-gradient(90deg,var(--cyan),var(--teal),var(--gold),var(--cyan));
+  background-size:300% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
+  animation:shine 6s linear infinite; margin:10px 0 4px;
+}
+@keyframes shine{ to{background-position:300% 0;} }
+.subtitle{color:var(--text-dim); font-size:1.05rem; margin-bottom:28px;}
+.badge-case{
+  display:inline-block; border:2px dashed var(--line); border-radius:12px; padding:18px 26px; margin:20px auto;
+  background:#0009;
+}
+.big-btn{
+  font-size:1.15rem; font-weight:700; padding:16px 38px; border-radius:14px; border:none;
+  background:linear-gradient(135deg,var(--cyan),var(--teal)); color:#03121b; margin:8px;
+  box-shadow:0 6px 20px #17e0b055; transition:transform .15s ease;
+}
+.big-btn:hover{transform:translateY(-2px) scale(1.02);}
+.ghost-btn{
+  font-size:.95rem; padding:12px 24px; border-radius:12px; border:1px solid var(--line-soft);
+  background:transparent; color:var(--text-dim); margin:6px;
+}
+.ghost-btn:hover{color:var(--text); border-color:var(--cyan);}
+
+/* generic card / mission panel */
+.card{
+  background:linear-gradient(180deg,var(--panel),var(--bg2));
+  border:1px solid var(--line); border-radius:var(--radius); padding:22px 24px; margin-bottom:16px;
+}
+.case-label{font-family:var(--mono); color:var(--cyan); font-size:.75rem; letter-spacing:2px; text-transform:uppercase; margin-bottom:6px;}
+.mission-title{font-size:1.5rem; font-weight:800; margin:0 0 6px;}
+.mission-brief{color:var(--text-dim); margin-bottom:16px; line-height:1.5;}
+.typing::after{content:'▍'; animation:blink 1s step-end infinite; color:var(--cyan);}
+@keyframes blink{50%{opacity:0;}}
+
+.qprompt{font-size:1.15rem; font-weight:600; margin:14px 0 18px; line-height:1.5;}
+.options{display:grid; gap:10px; grid-template-columns:1fr 1fr;}
+@media(max-width:640px){.options{grid-template-columns:1fr;}}
+.opt{
+  text-align:left; padding:16px 18px; border-radius:12px; border:1px solid var(--line-soft);
+  background:var(--bg3); color:var(--text); font-size:1rem; line-height:1.4; transition:all .15s ease;
+}
+.opt:hover:not(:disabled){border-color:var(--cyan); background:#153b58; transform:translateX(2px);}
+.opt.correct{border-color:var(--teal); background:#0d3d34; box-shadow:0 0 14px #17e0b055;}
+.opt.wrong{border-color:var(--wrong); background:#3d0d1a; animation:shake .4s;}
+.opt:disabled{opacity:.55; cursor:default;}
+@keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-8px);}40%{transform:translateX(8px);}60%{transform:translateX(-5px);}80%{transform:translateX(5px);}}
+
+.feedback{margin-top:16px; padding:14px 16px; border-radius:10px; font-size:.95rem; line-height:1.5; border:1px solid var(--line-soft);}
+.feedback.good{border-color:var(--teal); background:#0d3d3422; color:#c8fff0;}
+.feedback.bad{border-color:var(--wrong); background:#3d0d1a22; color:#ffd9e0;}
+
+.nextRow{display:flex; justify-content:flex-end; margin-top:18px;}
+.next-btn{
+  padding:12px 26px; border-radius:12px; border:none; font-weight:700;
+  background:linear-gradient(135deg,var(--gold),#ffa64d); color:#211200;
+}
+
+/* matching columns */
+.match-wrap{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+@media(max-width:640px){.match-wrap{grid-template-columns:1fr;}}
+.match-col{display:flex; flex-direction:column; gap:8px;}
+.match-item{
+  padding:12px 14px; border-radius:10px; border:1px solid var(--line-soft); background:var(--bg3);
+  font-size:.95rem; text-align:left;
+}
+.match-item.selected{border-color:var(--gold); box-shadow:0 0 10px #ffc85755;}
+.match-item.paired{border-color:var(--teal); opacity:.55;}
+.match-item.wrongflash{border-color:var(--wrong); animation:shake .4s;}
+
+/* prevention sort */
+.sort-board{display:grid; gap:12px; grid-template-columns:repeat(2,1fr); margin-top:8px;}
+@media(max-width:640px){.sort-board{grid-template-columns:1fr;}}
+.sort-cat{border:1px dashed var(--line-soft); border-radius:12px; padding:10px; min-height:70px; background:#0a1a2c88;}
+.sort-cat h4{margin:0 0 8px; font-family:var(--mono); font-size:.8rem; color:var(--cyan); letter-spacing:1px;}
+.sort-cat.dropped{border-style:solid;}
+.pool{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0;}
+.chip-item{
+  padding:9px 14px; border-radius:999px; border:1px solid var(--cyan); background:#0c2a3d; font-size:.85rem;
+}
+.chip-item.selected{background:var(--cyan); color:#04141f; font-weight:700;}
+.chip-item.placed{opacity:.3; pointer-events:none;}
+.chip-in-cat{display:inline-block; margin:3px; padding:6px 10px; border-radius:8px; background:#0d3d34; border:1px solid var(--teal); font-size:.8rem;}
+
+/* chain order */
+.chain-row{display:flex; flex-wrap:wrap; gap:10px; margin:16px 0;}
+.chain-slot{
+  min-width:120px; min-height:44px; border:1px dashed var(--line-soft); border-radius:10px;
+  display:flex; align-items:center; justify-content:center; font-size:.85rem; color:var(--text-dim);
+  padding:6px 10px;
+}
+.chain-slot.filled{border-style:solid; border-color:var(--teal); color:var(--text); background:#0d3d3444;}
+.chain-arrow{color:var(--text-dim); align-self:center;}
+.chain-pool{display:flex; flex-wrap:wrap; gap:8px;}
+
+/* flashcard timer mission */
+.timerBar{height:8px; border-radius:99px; background:#0a1a2c; border:1px solid var(--line); overflow:hidden; margin-bottom:14px;}
+.timerFill{height:100%; background:linear-gradient(90deg,var(--gold),var(--wrong)); width:100%;}
+.combo{font-family:var(--mono); color:var(--gold); font-weight:700;}
+
+/* explain it */
+.explain-term{font-size:2rem; font-weight:800; text-align:center; margin:20px 0; color:var(--cyan);}
+.teacher-check-row{display:flex; gap:12px; justify-content:center; margin-top:14px;}
+.check-btn{padding:12px 22px; border-radius:12px; border:none; font-weight:700;}
+.check-btn.yes{background:var(--teal); color:#03231b;}
+.check-btn.no{background:var(--wrong); color:#2a0410;}
+
+/* boss battle */
+.boss-parts{display:grid; gap:12px;}
+.boss-part{border:1px solid var(--line-soft); border-radius:12px; padding:14px; background:var(--bg3);}
+.boss-part h4{margin:0 0 8px; color:var(--gold); font-family:var(--mono); font-size:.8rem; letter-spacing:1px;}
+
+/* vocab clickable */
+.vword{color:var(--cyan); border-bottom:1px dotted var(--cyan); cursor:help; font-weight:600;}
+.vword:hover{color:var(--gold); border-color:var(--gold);}
+
+/* modals */
+.modal-back{
+  position:fixed; inset:0; background:#000c; display:flex; align-items:center; justify-content:center;
+  z-index:50; padding:20px;
+}
+.modal{
+  background:linear-gradient(180deg,var(--panel),var(--bg2)); border:1px solid var(--line); border-radius:var(--radius);
+  max-width:520px; width:100%; padding:24px; max-height:85vh; overflow:auto;
+}
+.modal h3{margin-top:0; color:var(--gold);}
+.modal-close{float:right; background:none; border:none; color:var(--text-dim); font-size:1.3rem;}
+
+/* teacher panel */
+#teacherPanel{
+  position:fixed; right:16px; bottom:16px; width:290px; background:var(--panel); border:1px solid var(--gold);
+  border-radius:14px; padding:16px; z-index:60; box-shadow:0 10px 30px #000a;
+}
+#teacherPanel h3{margin:0 0 10px; color:var(--gold); font-family:var(--mono); font-size:.9rem;}
+#teacherPanel button, #teacherPanel label{display:block; width:100%; margin-bottom:8px; font-size:.82rem;}
+#teacherPanel button{padding:8px 10px; border-radius:8px; border:1px solid var(--line-soft); background:var(--bg3); color:var(--text); text-align:left;}
+#teacherPanel button:hover{border-color:var(--gold);}
+#teacherPanel .tp-row{display:flex; align-items:center; gap:8px;}
+#teacherPanel input[type=number]{width:60px; background:var(--bg2); border:1px solid var(--line-soft); color:var(--text); border-radius:6px; padding:4px;}
+
+/* floating score */
+.floatScore{
+  position:fixed; font-family:var(--mono); font-weight:800; font-size:1.3rem; color:var(--gold);
+  pointer-events:none; z-index:80; animation:floatUp 1.1s ease forwards;
+}
+@keyframes floatUp{ from{opacity:1; transform:translateY(0);} to{opacity:0; transform:translateY(-70px);} }
+
+/* toast */
+#toast{
+  position:fixed; top:16px; left:50%; transform:translateX(-50%); background:var(--bg3); border:1px solid var(--gold);
+  padding:10px 20px; border-radius:10px; z-index:90; font-weight:700; opacity:0; transition:opacity .3s ease;
+}
+#toast.show{opacity:1;}
+
+/* confetti canvas */
+#confetti{position:fixed; inset:0; pointer-events:none; z-index:70;}
+
+/* end screen */
+.stat-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin:20px 0;}
+.stat-box{border:1px solid var(--line-soft); border-radius:12px; padding:16px; text-align:center; background:var(--bg3);}
+.stat-box .num{font-size:1.8rem; font-weight:800; color:var(--gold); font-family:var(--mono);}
+.stat-box .lbl{color:var(--text-dim); font-size:.8rem; text-transform:uppercase; letter-spacing:1px;}
+.badge-row{display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin:18px 0;}
+.badge-pill{
+  display:flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; border:1px solid var(--gold);
+  background:#2a1c0033; font-size:.85rem;
+}
+
+footer.credit{text-align:center; color:var(--text-dim); font-size:.75rem; margin-top:30px;}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div id="toast"></div>
+<div id="app">
+
+  <div id="topbar">
+    <div class="brand"><span class="dot"></span> STI INTELLIGENCE AGENCY</div>
+    <div class="scoreboard">
+      <div class="team-chip alpha" id="chipAlpha">TEAM ALPHA: <span id="scoreAlpha">0</span> pts</div>
+      <div class="team-chip bravo" id="chipBravo">TEAM BRAVO: <span id="scoreBravo">0</span> pts</div>
+      <button id="teacherToggle" onclick="toggleTeacher()">🔧 Teacher Mode</button>
+    </div>
+  </div>
+
+  <div id="progressWrap" class="hidden">
+    <div id="progressBar"><div id="progressFill"></div></div>
+    <div id="missionTabs"></div>
+  </div>
+
+  <div id="screenHost"></div>
+
+  <footer class="credit">Bible Baptist School · Values Education / MAPEH · DepEd MATATAG Health Education · Offline Investigation Game</footer>
+</div>
+
+<div id="teacherPanel" class="hidden">
+  <h3>🔧 TEACHER CONTROL</h3>
+  <button onclick="tSkip()">⏭ Skip current mission</button>
+  <button onclick="tReveal()">💡 Reveal current answer</button>
+  <div class="tp-row"><input type="checkbox" id="tTimerToggle" onchange="tToggleTimer()"> <label for="tTimerToggle">Enable Rapid Recall timer</label></div>
+  <div class="tp-row">Timer seconds: <input type="number" id="tTimerVal" value="60" min="10" max="180" onchange="tSetTimer()"></div>
+  <div class="tp-row"><input type="checkbox" id="tRandom" checked onchange="tSetRandom()"> <label for="tRandom">Randomize question order</label></div>
+  <button onclick="tSwitchTeam()">🔁 Switch active team</button>
+  <button onclick="showVocabListModal()">📖 Show vocabulary list</button>
+  <button onclick="showMasteryReport()">📊 View mastery report</button>
+  <button onclick="tResetGame()">♻ Reset entire game</button>
+  <button onclick="toggleTeacher()">✖ Close panel</button>
+</div>
+
+<script>
+/* ============================================================
+   VOCABULARY DATA
+============================================================ */
+const VOCAB = {
+  STI:{term:"STI",expansion:"Sexually Transmitted Infection",pron:"S-T-I",def:"An infection that can be passed from one person to another through sexual contact.",example:"HIV, HPV, and Chlamydia are all examples of an STI.",icon:"🧬",cat:"General Term"},
+  STD:{term:"STD",expansion:"Sexually Transmitted Disease",pron:"S-T-D",def:"Often used the same way as STI, but refers to the disease stage when an infection is already causing noticeable symptoms.",example:"Not every STI becomes an STD, because some infections show no symptoms at all.",icon:"📋",cat:"General Term"},
+  HIV:{term:"HIV",expansion:"Human Immunodeficiency Virus",pron:"H-I-V",def:"A virus that attacks and weakens the body's immune system over time.",example:"A person can carry HIV for years before any symptoms appear.",icon:"🦠",cat:"Pathogen (Virus)"},
+  AIDS:{term:"AIDS",expansion:"Acquired Immunodeficiency Syndrome",pron:"AY-DZ",def:"The most advanced stage of HIV infection, when the immune system is severely damaged.",example:"With modern treatment, most people with HIV never progress to AIDS.",icon:"⚕️",cat:"Disease Stage"},
+  HPV:{term:"HPV",expansion:"Human Papillomavirus",pron:"H-P-V",def:"A very common virus; some types cause genital warts, and some types are linked to certain cancers.",example:"The HPV vaccine protects against the types that cause the most harm.",icon:"🧫",cat:"Pathogen (Virus)"},
+  Gonorrhea:{term:"Gonorrhea",expansion:null,pron:"gon-uh-REE-uh",def:"A bacterial infection that can affect the reproductive organs, throat, or eyes.",example:"Gonorrhea can be cured with the right antibiotics if caught early.",icon:"🦠",cat:"Pathogen (Bacteria)"},
+  Chlamydia:{term:"Chlamydia",expansion:null,pron:"kluh-MID-ee-uh",def:"A very common bacterial infection that often causes no symptoms but can affect reproductive health if untreated.",example:"Because Chlamydia often has no symptoms, regular testing is the only way some people find out.",icon:"🦠",cat:"Pathogen (Bacteria)"},
+  Syphilis:{term:"Syphilis",expansion:null,pron:"SIF-uh-lis",def:"A bacterial infection that develops in stages and can cause serious health problems if it goes untreated for a long time.",example:"Early Syphilis can look like a small, painless sore that easily goes unnoticed.",icon:"🦠",cat:"Pathogen (Bacteria)"},
+  "Genital Herpes":{term:"Genital Herpes",expansion:null,pron:"HER-peez",def:"A viral infection caused by the herpes simplex virus that can cause sores or blisters.",example:"Genital Herpes has no cure, but outbreaks can be managed with medicine.",icon:"🧫",cat:"Pathogen (Virus)"},
+  "Genital Warts":{term:"Genital Warts",expansion:null,pron:"warts",def:"Small skin growths caused by certain types of HPV.",example:"Genital Warts are one visible sign that a person may have an HPV infection.",icon:"🧫",cat:"Symptom / Condition"},
+  Transmission:{term:"Transmission",expansion:null,pron:"trans-MISH-uhn",def:"The way an infection spreads from one person to another.",example:"Understanding transmission helps people know how to protect themselves.",icon:"➡️",cat:"Concept"},
+  Symptoms:{term:"Symptoms",expansion:null,pron:"SIMP-tuhmz",def:"Signs in the body that show a person may have an infection or disease.",example:"Some STIs have no symptoms at all, which is why testing matters.",icon:"🩺",cat:"Concept"},
+  Prevention:{term:"Prevention",expansion:null,pron:"pree-VEN-shuhn",def:"Actions taken ahead of time to stop something harmful, like an infection, from happening.",example:"Vaccination and barrier methods are both forms of prevention.",icon:"🛡️",cat:"Concept"},
+  Vaccination:{term:"Vaccination",expansion:null,pron:"vak-suh-NAY-shuhn",def:"Receiving a vaccine so the body builds immunity against a specific disease.",example:"HPV vaccination is recommended for young people before exposure.",icon:"💉",cat:"Prevention Method"},
+  "Barrier Methods":{term:"Barrier Methods",expansion:null,pron:"BA-ree-er",def:"Prevention tools that physically block the exchange of body fluids during sexual contact.",example:"Condoms and dental dams are both barrier methods.",icon:"🛡️",cat:"Prevention Method"},
+  "Condom Use":{term:"Condom Use",expansion:null,pron:"KON-duhm",def:"Using a condom correctly and every time as a barrier method to reduce the risk of infection.",example:"Correct and consistent Condom Use greatly lowers STI risk.",icon:"🛡️",cat:"Prevention Method"},
+  "Dental Dam":{term:"Dental Dam",expansion:null,pron:"DEN-tuhl dam",def:"A thin protective barrier that can reduce infection risk during certain types of sexual contact.",example:"A Dental Dam is another example of a barrier method.",icon:"🛡️",cat:"Prevention Method"},
+  Communication:{term:"Communication",expansion:null,pron:"kuh-myoo-nih-KAY-shuhn",def:"Talking openly and honestly with a partner about health, boundaries, and testing.",example:"Good Communication helps both partners make safer decisions together.",icon:"💬",cat:"Prevention Method"},
+  Education:{term:"Education",expansion:null,pron:"ej-oo-KAY-shuhn",def:"Learning accurate facts about health and STIs in order to make informed decisions.",example:"Education is one of the most powerful tools for prevention.",icon:"📚",cat:"Prevention Method"},
+  "Regular STI Testing":{term:"Regular STI Testing",expansion:null,pron:"testing",def:"Getting tested routinely, even without symptoms, to detect infections early.",example:"Regular STI Testing catches infections like Chlamydia that often show no symptoms.",icon:"🧪",cat:"Prevention Method"},
+  "Mutual Monogamy":{term:"Mutual Monogamy",expansion:null,pron:"myoo-choo-uhl muh-NOG-uh-mee",def:"An agreement between two partners to only have a sexual relationship with each other.",example:"Mutual Monogamy lowers risk when both partners have also been tested.",icon:"🤝",cat:"Prevention Method"},
+  Abstinence:{term:"Abstinence",expansion:null,pron:"AB-stuh-nuhns",def:"Choosing not to engage in sexual activity — the only prevention method that is 100% effective.",example:"Abstinence completely removes the risk of sexual transmission.",icon:"✅",cat:"Prevention Method"},
+  "Societal Factors":{term:"Societal Factors",expansion:null,pron:"suh-SY-uh-tuhl",def:"Community-level influences — like stigma, access to healthcare, and access to education — that affect how common STIs are.",example:"Reducing stigma is one Societal Factor that can encourage more people to get tested.",icon:"🏛️",cat:"Concept"}
+};
+
+const DISEASES = {
+  "HIV / AIDS":{pathogenType:"Virus", cause:"Human Immunodeficiency Virus (HIV)",
+    symptoms:["Early: flu-like symptoms (fever, fatigue, sore throat)","Can show no symptoms for years","Late stage (AIDS): severely weakened immune system"],
+    transmission:"Contact with infected blood or certain body fluids; mother-to-child during birth or breastfeeding.",
+    complications:"Without treatment, progresses to AIDS, leaving the body vulnerable to serious infections.",
+    prevention:["Barrier Methods","Regular STI Testing","Mutual Monogamy","Education"]},
+  HPV:{pathogenType:"Virus", cause:"Human Papillomavirus",
+    symptoms:["Often no symptoms at all","Some types cause Genital Warts"],
+    transmission:"Skin-to-skin contact.",
+    complications:"Certain HPV types are linked to cervical and other cancers.",
+    prevention:["Vaccination","Barrier Methods","Regular STI Testing"]},
+  Gonorrhea:{pathogenType:"Bacteria", cause:"Neisseria gonorrhoeae bacteria",
+    symptoms:["Painful urination","Unusual discharge","Sometimes no symptoms"],
+    transmission:"Sexual contact.",
+    complications:"Can cause infertility if left untreated.",
+    prevention:["Barrier Methods","Regular STI Testing","Communication"]},
+  Chlamydia:{pathogenType:"Bacteria", cause:"Chlamydia trachomatis bacteria",
+    symptoms:["Very often no symptoms","Sometimes discharge or pelvic pain"],
+    transmission:"Sexual contact.",
+    complications:"Can affect reproductive health if untreated.",
+    prevention:["Barrier Methods","Regular STI Testing"]},
+  Syphilis:{pathogenType:"Bacteria", cause:"Treponema pallidum bacteria",
+    symptoms:["Stage 1: a painless sore","Stage 2: skin rash","Late stage: can damage organs"],
+    transmission:"Direct contact with a syphilis sore.",
+    complications:"Serious organ damage in late, untreated stages.",
+    prevention:["Barrier Methods","Regular STI Testing","Communication"]},
+  "Genital Herpes":{pathogenType:"Virus", cause:"Herpes Simplex Virus",
+    symptoms:["Painful sores or blisters","Symptoms can recur over time"],
+    transmission:"Skin-to-skin contact.",
+    complications:"No cure yet, but outbreaks can be managed with medicine.",
+    prevention:["Barrier Methods","Communication","Avoiding contact during an outbreak"]},
+  "Genital Warts":{pathogenType:"Virus (HPV)", cause:"Certain types of Human Papillomavirus",
+    symptoms:["Small, skin-colored growths"],
+    transmission:"Skin-to-skin contact.",
+    complications:"Can recur; caused by specific HPV types.",
+    prevention:["Vaccination","Barrier Methods"]}
+};
+
+const VOCAB_KEYS = Object.keys(VOCAB);
+
+/* ============================================================
+   STATE
+============================================================ */
+let state = {
+  team:"alpha",
+  scores:{alpha:0, bravo:0},
+  xp:{alpha:0, bravo:0},
+  mastery:{}, // term -> exposure count
+  correctByTerm:{},
+  missed:{}, // term -> miss count
+  badges:[],
+  missionIndex:-1,
+  missionsDone:[],
+  timerEnabled:false,
+  timerSeconds:60,
+  randomize:true,
+  combo:0,
+  totalCorrect:0,
+  totalAnswered:0,
+  currentSteps:[],
+  currentStepIndex:0,
+  awaitingReveal:null
+};
+VOCAB_KEYS.forEach(k=>{state.mastery[k]=0; state.correctByTerm[k]=0; state.missed[k]=0;});
+
+function saveNothing(){ /* intentionally in-memory only, per no-localStorage-needed offline single-session design */ }
+
+function mark(term){
+  if(!state.mastery.hasOwnProperty(term)) return;
+  state.mastery[term]++;
+}
+function markCorrect(term){ if(term){ mark(term); state.correctByTerm[term] = (state.correctByTerm[term]||0)+1; } }
+function markMissed(term){ if(term){ mark(term); state.missed[term] = (state.missed[term]||0)+1; } }
+
+/* ============================================================
+   AUDIO (WebAudio synth — no external files)
+============================================================ */
+let actx;
+function audioCtx(){ if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return actx; }
+function beep(freq, dur, type, gain){
+  const ctx = audioCtx(); if(!ctx) return;
+  const o = ctx.createOscillator(); const g = ctx.createGain();
+  o.type = type||'sine'; o.frequency.value = freq;
+  g.gain.value = gain||0.08;
+  o.connect(g); g.connect(ctx.destination);
+  o.start();
+  g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + (dur||0.2));
+  o.stop(ctx.currentTime + (dur||0.2)+0.02);
+}
+function sfxCorrect(){ beep(660,0.12,'triangle'); setTimeout(()=>beep(880,0.16,'triangle'),90); }
+function sfxWrong(){ beep(180,0.25,'sawtooth',0.06); }
+function sfxLevel(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,0.18,'triangle'),i*90)); }
+function sfxClick(){ beep(1000,0.04,'square',0.03); }
+
+/* ============================================================
+   CONFETTI
+============================================================ */
+const confettiCanvas = document.getElementById('confetti');
+const cctx = confettiCanvas.getContext('2d');
+function resizeCanvas(){ confettiCanvas.width = innerWidth; confettiCanvas.height = innerHeight; }
+resizeCanvas(); window.addEventListener('resize', resizeCanvas);
+let confettiParticles = [];
+function burstConfetti(n){
+  const colors=['#3ddcff','#17e0b0','#ffc857','#ff9a52','#4ea8ff'];
+  for(let i=0;i<(n||60);i++){
+    confettiParticles.push({
+      x: innerWidth/2 + (Math.random()-0.5)*200, y: innerHeight*0.3,
+      vx:(Math.random()-0.5)*8, vy:Math.random()*-6-2, g:0.25,
+      size:4+Math.random()*5, color:colors[Math.floor(Math.random()*colors.length)],
+      life:100+Math.random()*40, rot:Math.random()*360, vr:(Math.random()-0.5)*10
+    });
+  }
+  if(!confettiRunning) runConfetti();
+}
+let confettiRunning=false;
+function runConfetti(){
+  confettiRunning=true;
+  cctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+  confettiParticles.forEach(p=>{
+    p.vy+=p.g; p.x+=p.vx; p.y+=p.vy; p.life--; p.rot+=p.vr;
+    cctx.save(); cctx.translate(p.x,p.y); cctx.rotate(p.rot*Math.PI/180);
+    cctx.fillStyle=p.color; cctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6);
+    cctx.restore();
+  });
+  confettiParticles = confettiParticles.filter(p=>p.life>0 && p.y<innerHeight+50);
+  if(confettiParticles.length>0){ requestAnimationFrame(runConfetti); }
+  else{ confettiRunning=false; cctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height); }
+}
+
+/* ============================================================
+   TOAST + FLOATING SCORE
+============================================================ */
+function toast(msg, ms){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'), ms||1800);
+}
+function floatScore(points, x, y){
+  const el=document.createElement('div');
+  el.className='floatScore'; el.textContent=(points>0?'+':'')+points;
+  el.style.left=(x||innerWidth/2)+'px'; el.style.top=(y||innerHeight/2)+'px';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1150);
+}
+
+/* ============================================================
+   TEAM / SCORING
+============================================================ */
+function switchTeamIndicator(){
+  document.getElementById('chipAlpha').classList.toggle('active', state.team==='alpha');
+  document.getElementById('chipBravo').classList.toggle('active', state.team==='bravo');
+}
+function updateScoreUI(){
+  document.getElementById('scoreAlpha').textContent = state.scores.alpha;
+  document.getElementById('scoreBravo').textContent = state.scores.bravo;
+}
+function awardPoints(base, evt){
+  state.combo++;
+  const comboBonus = Math.min(state.combo-1,5)*2;
+  const pts = base + comboBonus;
+  state.scores[state.team]+=pts;
+  state.xp[state.team]+=pts;
+  state.totalCorrect++; state.totalAnswered++;
+  updateScoreUI();
+  let x = innerWidth/2, y=innerHeight/2;
+  if(evt && evt.target){ const r=evt.target.getBoundingClientRect(); x=r.left+r.width/2; y=r.top; }
+  floatScore(pts, x, y);
+  checkLevelUp();
+  return pts;
+}
+function penalize(evt){
+  state.combo=0; state.totalAnswered++;
+}
+function checkLevelUp(){
+  const totalXP = state.xp.alpha+state.xp.bravo;
+  const thresholds=[50,120,220,350,520];
+  const idx = thresholds.findIndex(t=>totalXP<t);
+  const level = idx===-1?thresholds.length+1:idx+1;
+  if(level>1 && !state.badges.includes('Level '+level)){
+    state.badges.push('Level '+level);
+    sfxLevel(); burstConfetti(40);
+    toast('⭐ Level Up! Now Level '+level, 2200);
+  }
+}
+function toggleActiveTeamUI(){ switchTeamIndicator(); }
+
+/* ============================================================
+   VOCAB TEXT LINKING (clickable terms in prose)
+============================================================ */
+function linkVocab(text){
+  let out = text;
+  // sort keys by length desc to avoid partial overlap issues
+  const keys = VOCAB_KEYS.slice().sort((a,b)=>b.length-a.length);
+  keys.forEach(k=>{
+    const re = new RegExp('\\\\b('+k.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\$&')+')\\\\b','g');
+    out = out.replace(re, (m)=>`<span class="vword" onclick="openVocab('${k.replace(/'/g,"\\\\'")}')" tabindex="0">${m}</span>`);
+  });
+  return out;
+}
+function openVocab(key){
+  sfxClick();
+  const v = VOCAB[key]; if(!v) return;
+  showModal(`
+    <button class="modal-close" onclick="closeModal()">✖</button>
+    <h3>${v.icon} ${v.term}${v.expansion?' — '+v.expansion:''}</h3>
+    <p><strong>Pronunciation:</strong> ${v.pron}</p>
+    <p><strong>Simple explanation:</strong> ${v.def}</p>
+    <p><strong>Example:</strong> <em>${v.example}</em></p>
+    <p style="color:var(--text-dim); font-size:.8rem;">Category: ${v.cat}</p>
+  `);
+}
+function showModal(html){
+  let back = document.getElementById('modalBack');
+  if(!back){ back=document.createElement('div'); back.id='modalBack'; back.className='modal-back'; document.body.appendChild(back); }
+  back.innerHTML = `<div class="modal">${html}</div>`;
+  back.classList.remove('hidden');
+  back.onclick=(e)=>{ if(e.target===back) closeModal(); };
+}
+function closeModal(){ const back=document.getElementById('modalBack'); if(back) back.classList.add('hidden'); }
+
+/* ============================================================
+   MISSION DEFINITIONS
+============================================================ */
+const MISSIONS = [
+  {id:'m1', name:'Vocabulary Decoder', icon:'🔤', build: buildMission1},
+  {id:'m2', name:'Definition Match', icon:'🧩', build: buildMission2},
+  {id:'m3', name:'Transmission Detective', icon:'🔍', build: buildMission3},
+  {id:'m4', name:'Patient Case Files', icon:'📁', build: buildMission4},
+  {id:'m5', name:'Prevention Builder', icon:'🛡️', build: buildMission5},
+  {id:'m6', name:'Vocabulary Chain', icon:'🔗', build: buildMission6},
+  {id:'m7', name:'Rapid Recall', icon:'⚡', build: buildMission7},
+  {id:'m8', name:'Explain It', icon:'🗣️', build: buildMission8},
+  {id:'m9', name:'Boss Battle', icon:'🏆', build: buildMission9}
+];
+
+function shuffle(arr){
+  const a=arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function maybeShuffle(arr){ return state.randomize ? shuffle(arr) : arr.slice(); }
+
+/* ---- Mission 1: Vocabulary Decoder (expand abbreviations) ---- */
+function buildMission1(){
+  const abbrevs = ['STI','STD','HIV','AIDS','HPV'];
+  let steps=[];
+  abbrevs.forEach(k=>{
+    const v = VOCAB[k];
+    const distractors = shuffle(abbrevs.filter(x=>x!==k).map(x=>VOCAB[x].expansion)).slice(0,3);
+    const opts = maybeShuffle([v.expansion, ...distractors]);
+    steps.push({type:'mcq', term:k,
+      prompt:`Decode the abbreviation: <span class="vword" onclick="openVocab('${k}')">${k}</span> stands for...`,
+      options:opts, answer:v.expansion,
+      explain:`${k} = ${v.expansion}. ${v.def}`});
+    if(k==='HPV' || k==='HIV'){
+      const d = k==='HPV' ? DISEASES['HPV'] : DISEASES['HIV / AIDS'];
+      steps.push({type:'mcq', term:k,
+        prompt:`What type of pathogen causes ${k}?`,
+        options: maybeShuffle(['Virus','Bacteria','Parasite']),
+        answer:'Virus',
+        explain:`${k} is caused by a ${d.pathogenType.toLowerCase()}.`});
+    }
+    if(k==='HPV'){
+      steps.push({type:'mcq', term:k,
+        prompt:`HPV can lead to which condition, in addition to certain cancers?`,
+        options: maybeShuffle(['Genital Warts','Broken bones','Food allergies']),
+        answer:'Genital Warts',
+        explain:'Some types of HPV cause Genital Warts; other types are linked to certain cancers.'});
+    }
+    if(k==='AIDS'){
+      steps.push({type:'mcq', term:k,
+        prompt:`AIDS describes...`,
+        options: maybeShuffle(['The advanced stage of HIV infection','A type of bacteria','A vaccine']),
+        answer:'The advanced stage of HIV infection',
+        explain:'AIDS is the advanced stage of HIV infection, when the immune system is severely damaged.'});
+    }
+  });
+  return steps;
+}
+
+/* ---- Mission 2: Definition Match (click-select matching) ---- */
+function buildMission2(){
+  const keys = ['Transmission','Symptoms','Prevention','Barrier Methods','Communication','Regular STI Testing'];
+  return [{type:'match', keys:keys}];
+}
+
+/* ---- Mission 3: Transmission Detective ---- */
+function buildMission3(){
+  return [
+    {type:'scenario', term:'Transmission',
+      text:'CASE: "A baby became infected during childbirth, because the mother had an untreated infection."',
+      options: maybeShuffle(['Mother-to-child transmission','Sharing food','Mosquito bite','Airborne droplets']),
+      answer:'Mother-to-child transmission',
+      explain:'Certain infections like HIV can pass from mother to child during childbirth or breastfeeding — this is one route of Transmission.'},
+    {type:'scenario', term:'Transmission',
+      text:'CASE: "Two people had direct skin-to-skin contact, and small warts appeared weeks later."',
+      options: maybeShuffle(['Skin-to-skin contact','Blood transfusion','Sharing a towel with no contact','Coughing nearby']),
+      answer:'Skin-to-skin contact',
+      explain:'HPV, the virus behind Genital Warts, spreads mainly through skin-to-skin contact.'},
+    {type:'scenario', term:'Regular STI Testing',
+      text:'CASE: "A patient felt completely fine and had no symptoms, but a routine check-up found an infection."',
+      options: maybeShuffle(['Regular STI Testing catches infections early','Symptoms always appear right away','Only sick people need testing','Testing is unnecessary if you feel fine']),
+      answer:'Regular STI Testing catches infections early',
+      explain:'Many STIs like Chlamydia have no symptoms — Regular STI Testing is the only reliable way to detect them.'},
+    {type:'scenario', term:'Transmission',
+      text:'CASE: "A person shared a needle with someone who had HIV and later tested positive."',
+      options: maybeShuffle(['Contact with infected blood','Shaking hands','Sharing a meal','Sitting nearby in class']),
+      answer:'Contact with infected blood',
+      explain:'HIV can spread through contact with infected blood, in addition to sexual contact and mother-to-child transmission.'}
+  ];
+}
+
+/* ---- Mission 4: Patient Case Files ---- */
+function buildMission4(){
+  const order = ['Chlamydia','Gonorrhea','Syphilis','Genital Herpes'];
+  return order.map(name=>{
+    const d = DISEASES[name];
+    const others = shuffle(order.filter(x=>x!==name)).slice(0,2);
+    const opts = maybeShuffle([name, ...others, 'HIV / AIDS'].filter((v,i,a)=>a.indexOf(v)===i).slice(0,4));
+    return {type:'casefile', name, data:d,
+      symptomsText:d.symptoms.join(' • '),
+      options:opts, answer:name};
+  });
+}
+
+/* ---- Mission 5: Prevention Builder (sort into categories) ---- */
+function buildMission5(){
+  const categories = ['Medical Prevention','Barrier Methods','Behavioral Choices','Communication & Knowledge'];
+  const items = [
+    {name:'Vaccination', cat:'Medical Prevention'},
+    {name:'Regular STI Testing', cat:'Medical Prevention'},
+    {name:'Condom Use', cat:'Barrier Methods'},
+    {name:'Dental Dam', cat:'Barrier Methods'},
+    {name:'Abstinence', cat:'Behavioral Choices'},
+    {name:'Mutual Monogamy', cat:'Behavioral Choices'},
+    {name:'Communication', cat:'Communication & Knowledge'},
+    {name:'Education', cat:'Communication & Knowledge'}
+  ];
+  return [{type:'sort', categories, items: maybeShuffle(items)}];
+}
+
+/* ---- Mission 6: Vocabulary Chain ---- */
+function buildMission6(){
+  const chains = [
+    {chain:['HPV','Virus','Vaccination','Genital Warts / Cancer Risk','Prevention']},
+    {chain:['HIV','Virus','Weakens Immune System','AIDS (if untreated)','Regular STI Testing']}
+  ];
+  return chains.map(c=>({type:'chain', correct:c.chain}));
+}
+
+/* ---- Mission 7: Rapid Recall (60s flashcards) ---- */
+function buildMission7(){
+  const flash = [];
+  VOCAB_KEYS.forEach(k=>{
+    const v = VOCAB[k];
+    flash.push({term:k, prompt:`What is ${k}?`, options: maybeShuffle(shuffle(VOCAB_KEYS.filter(x=>x!==k)).slice(0,3).map(x=>VOCAB[x].def).concat([v.def])), answer:v.def});
+  });
+  return [{type:'flashrecall', cards: maybeShuffle(flash).slice(0,14)}];
+}
+
+/* ---- Mission 8: Explain It (verbal, teacher-checked) ---- */
+function buildMission8(){
+  const keys = ['HIV','HPV','Barrier Methods','Abstinence','Societal Factors','Mutual Monogamy'];
+  return keys.map(k=>({type:'explain', term:k}));
+}
+
+/* ---- Mission 9: Boss Battle ---- */
+function buildMission9(){
+  return [{type:'boss', name:'HPV', data:DISEASES['HPV']}];
+}
+
+/* ============================================================
+   MISSION ENGINE
+============================================================ */
+function startMission(i){
+  state.missionIndex = i;
+  state.currentSteps = MISSIONS[i].build();
+  state.currentStepIndex = 0;
+  renderMissionShell();
+}
+function renderMissionShell(){
+  document.getElementById('progressWrap').classList.remove('hidden');
+  const total = MISSIONS.length;
+  const pct = Math.round(((state.missionIndex + (state.currentStepIndex/(state.currentSteps.length||1))) / total)*100);
+  document.getElementById('progressFill').style.width = pct+'%';
+  const tabs = document.getElementById('missionTabs');
+  tabs.innerHTML = MISSIONS.map((m,idx)=>{
+    let cls='tab'; if(idx<state.missionIndex||state.missionsDone.includes(idx)) cls+=' done'; if(idx===state.missionIndex) cls+=' current';
+    return `<div class="${cls}">${m.icon} ${idx+1}. ${m.name}</div>`;
+  }).join('');
+  renderStep();
+}
+function nextStep(){
+  state.currentStepIndex++;
+  if(state.currentStepIndex >= state.currentSteps.length){
+    finishMission();
+  } else {
+    renderMissionShell();
+  }
+}
+function finishMission(){
+  if(!state.missionsDone.includes(state.missionIndex)) state.missionsDone.push(state.missionIndex);
+  burstConfetti(50); sfxLevel();
+  const badgeName = MISSIONS[state.missionIndex].name+' Badge';
+  if(!state.badges.includes(badgeName)) state.badges.push(badgeName);
+  const host = document.getElementById('screenHost');
+  host.innerHTML = `
+    <div class="screen card" style="text-align:center;">
+      <div class="case-label">MISSION COMPLETE</div>
+      <div class="mission-title">🏅 ${MISSIONS[state.missionIndex].name} Badge Earned!</div>
+      <p class="mission-brief">Great teamwork, agents. Case file sealed and filed.</p>
+      <button class="big-btn" onclick="goToNextMissionOrEnd()">${state.missionIndex+1<MISSIONS.length ? 'Continue to Next Mission ▶' : 'View Final Debrief 🏁'}</button>
+    </div>`;
+}
+function goToNextMissionOrEnd(){
+  if(state.missionIndex+1 < MISSIONS.length){ startMission(state.missionIndex+1); }
+  else{ renderEndScreen(); }
+}
+
+function renderStep(){
+  const step = state.currentSteps[state.currentStepIndex];
+  const host = document.getElementById('screenHost');
+  const mission = MISSIONS[state.missionIndex];
+  const briefHtml = `<div class="case-label">CASE FILE ${state.missionIndex+1} · STEP ${state.currentStepIndex+1}/${state.currentSteps.length}</div>
+    <div class="mission-title">${mission.icon} ${mission.name}</div>`;
+  let body = '';
+  if(step.type==='mcq') body = renderMCQ(step);
+  else if(step.type==='scenario') body = renderScenario(step);
+  else if(step.type==='casefile') body = renderCasefile(step);
+  else if(step.type==='match') body = renderMatch(step);
+  else if(step.type==='sort') body = renderSort(step);
+  else if(step.type==='chain') body = renderChain(step);
+  else if(step.type==='flashrecall') body = renderFlashRecall(step);
+  else if(step.type==='explain') body = renderExplain(step);
+  else if(step.type==='boss') body = renderBoss(step);
+  host.innerHTML = `<div class="screen card">${briefHtml}${body}</div>`;
+}
+
+/* ---- renderers ---- */
+function renderMCQ(step){
+  const opts = step.options.map((o,idx)=>`<button class="opt" data-idx="${idx}" onclick="answerMCQ(${idx})">${linkVocab(o)}</button>`).join('');
+  window._mcqStep = step;
+  return `<div class="qprompt">${linkVocab(step.prompt)}</div><div class="options" id="optsHost">${opts}</div><div id="fbHost"></div>`;
+}
+function answerMCQ(idx){
+  const step = window._mcqStep;
+  const chosen = step.options[idx];
+  const buttons = document.querySelectorAll('#optsHost .opt');
+  buttons.forEach(b=>b.disabled=true);
+  const correct = chosen === step.answer;
+  const btn = buttons[idx];
+  if(correct){
+    btn.classList.add('correct'); sfxCorrect();
+    markCorrect(step.term);
+    const pts = awardPoints(10, {target:btn});
+    document.getElementById('fbHost').innerHTML = `<div class="feedback good">✅ Correct! (+${pts} pts) — ${step.explain}</div>` + nextButtonHtml();
+  } else {
+    btn.classList.add('wrong'); sfxWrong(); penalize();
+    markMissed(step.term);
+    buttons.forEach((b,i)=>{ if(step.options[i]===step.answer) b.classList.add('correct'); });
+    document.getElementById('fbHost').innerHTML = `<div class="feedback bad">❌ Not quite. ${step.explain}</div>` + nextButtonHtml();
+  }
+}
+function renderScenario(step){
+  const opts = step.options.map((o,idx)=>`<button class="opt" data-idx="${idx}" onclick="answerScenario(${idx})">${o}</button>`).join('');
+  window._scenStep = step;
+  return `<div class="qprompt">${step.text}</div><p class="mission-brief" style="margin-top:-6px;">Discuss as a team: what does this scenario show?</p><div class="options" id="optsHost">${opts}</div><div id="fbHost"></div>`;
+}
+function answerScenario(idx){
+  const step = window._scenStep;
+  const chosen = step.options[idx];
+  const buttons = document.querySelectorAll('#optsHost .opt');
+  buttons.forEach(b=>b.disabled=true);
+  const correct = chosen === step.answer;
+  if(correct){
+    buttons[idx].classList.add('correct'); sfxCorrect(); markCorrect(step.term);
+    const pts = awardPoints(12, {target:buttons[idx]});
+    document.getElementById('fbHost').innerHTML = `<div class="feedback good">✅ Correct deduction! (+${pts} pts) — ${step.explain}</div>` + nextButtonHtml();
+  } else {
+    buttons[idx].classList.add('wrong'); sfxWrong(); penalize(); markMissed(step.term);
+    buttons.forEach((b,i)=>{ if(step.options[i]===step.answer) b.classList.add('correct'); });
+    document.getElementById('fbHost').innerHTML = `<div class="feedback bad">❌ Look again. ${step.explain}</div>` + nextButtonHtml();
+  }
+}
+function renderCasefile(step){
+  window._caseStep = step;
+  const opts = step.options.map((o,idx)=>`<button class="opt" data-idx="${idx}" onclick="answerCasefile(${idx})">${o}</button>`).join('');
+  return `<div class="qprompt">📋 Patient presents with: <strong>${step.symptomsText}</strong></div>
+    <p class="mission-brief" style="margin-top:-6px;">Which infection matches this case?</p>
+    <div class="options" id="optsHost">${opts}</div><div id="fbHost"></div>`;
+}
+function answerCasefile(idx){
+  const step = window._caseStep;
+  const chosen = step.options[idx];
+  const buttons = document.querySelectorAll('#optsHost .opt');
+  buttons.forEach(b=>b.disabled=true);
+  const correct = chosen === step.answer;
+  const d = step.data;
+  const detailHtml = `<div style="margin-top:12px; text-align:left;">
+      <p><strong>Cause:</strong> ${d.cause}</p>
+      <p><strong>Transmission:</strong> ${d.transmission}</p>
+      <p><strong>Complications:</strong> ${d.complications}</p>
+      <p><strong>Prevention:</strong> ${d.prevention.map(p=>linkVocab(p)).join(', ')}</p>
+    </div>`;
+  if(correct){
+    buttons[idx].classList.add('correct'); sfxCorrect(); markCorrect(step.name);
+    const pts = awardPoints(15, {target:buttons[idx]});
+    document.getElementById('fbHost').innerHTML = `<div class="feedback good">✅ Correct diagnosis: ${step.answer}! (+${pts} pts)${detailHtml}</div>` + nextButtonHtml();
+  } else {
+    buttons[idx].classList.add('wrong'); sfxWrong(); penalize(); markMissed(step.name);
+    buttons.forEach((b,i)=>{ if(step.options[i]===step.answer) b.classList.add('correct'); });
+    document.getElementById('fbHost').innerHTML = `<div class="feedback bad">❌ Actual diagnosis: ${step.answer}.${detailHtml}</div>` + nextButtonHtml();
+  }
+}
+
+/* Match: click left, then click right to pair */
+function renderMatch(step){
+  const lefts = step.keys.map(k=>({key:k, label:k}));
+  const rights = maybeShuffle(step.keys.map(k=>({key:k, label:VOCAB[k].def})));
+  window._matchState = {lefts, rights, selectedLeft:null, pairs:{}, total:step.keys.length};
+  const leftHtml = lefts.map(l=>`<button class="match-item" data-k="${l.key}" onclick="selectLeft('${l.key}')">${l.label}</button>`).join('');
+  const rightHtml = rights.map(r=>`<button class="match-item" data-k="${r.key}" onclick="selectRight('${r.key}')">${r.label}</button>`).join('');
+  return `<p class="mission-brief">Discuss each term, then click a word on the left and its matching definition on the right.</p>
+    <div class="match-wrap"><div class="match-col">${leftHtml}</div><div class="match-col">${rightHtml}</div></div>
+    <div id="fbHost"></div><div id="matchNext"></div>`;
+}
+function selectLeft(k){
+  const ms = window._matchState;
+  if(ms.pairs[k]) return;
+  ms.selectedLeft = k; sfxClick();
+  document.querySelectorAll('.match-col:first-child .match-item').forEach(el=>{
+    el.classList.toggle('selected', el.dataset.k===k);
+  });
+}
+function selectRight(k){
+  const ms = window._matchState;
+  if(!ms.selectedLeft) return;
+  const rightEl = document.querySelector(`.match-col:nth-child(2) .match-item[data-k="${cssEsc(k)}"]`);
+  if(k === ms.selectedLeft){
+    ms.pairs[k]=true; sfxCorrect(); markCorrect(k);
+    const leftEl = document.querySelector(`.match-col:first-child .match-item[data-k="${cssEsc(k)}"]`);
+    leftEl.classList.remove('selected'); leftEl.classList.add('paired');
+    rightEl.classList.add('paired'); rightEl.disabled=true; leftEl.disabled=true;
+    awardPoints(8,{target:rightEl});
+    ms.selectedLeft=null;
+    if(Object.keys(ms.pairs).length===ms.total){
+      document.getElementById('fbHost').innerHTML = `<div class="feedback good">✅ All terms matched! Great teamwork.</div>`+nextButtonHtml();
+    }
+  } else {
+    sfxWrong(); penalize();
+    rightEl.classList.add('wrongflash');
+    setTimeout(()=>rightEl.classList.remove('wrongflash'),400);
+    markMissed(ms.selectedLeft);
+  }
+}
+function cssEsc(s){ return s.replace(/(["\\\\])/g,'\\\\$1').replace(/ /g,'\\\\ '); }
+
+/* Prevention Sort */
+function renderSort(step){
+  window._sortState = {selected:null, placed:{}, items:step.items, categories:step.categories};
+  const pool = step.items.map(it=>`<button class="chip-item" data-n="${it.name}" onclick="selectChip('${it.name.replace(/'/g,"\\\\'")}')">${it.name}</button>`).join('');
+  const cats = step.categories.map(c=>`<div class="sort-cat" data-cat="${c}" onclick="placeChip('${c.replace(/'/g,"\\\\'")}')"><h4>${c}</h4><div class="cat-items" id="cat-${c.replace(/[^a-zA-Z0-9]/g,'')}"></div></div>`).join('');
+  return `<p class="mission-brief">Select a prevention method below, then click the category folder where it belongs.</p>
+    <div class="pool">${pool}</div>
+    <div class="sort-board">${cats}</div>
+    <div id="fbHost"></div>`;
+}
+function selectChip(name){
+  const ss = window._sortState;
+  if(ss.placed[name]) return;
+  ss.selected = name; sfxClick();
+  document.querySelectorAll('.chip-item').forEach(el=>el.classList.toggle('selected', el.dataset.n===name));
+}
+function placeChip(cat){
+  const ss = window._sortState;
+  if(!ss.selected) return;
+  const item = ss.items.find(i=>i.name===ss.selected);
+  const chipEl = document.querySelector(`.chip-item[data-n="${cssEsc(ss.selected)}"]`);
+  const catBox = document.getElementById('cat-'+cat.replace(/[^a-zA-Z0-9]/g,''));
+  if(item.cat === cat){
+    sfxCorrect(); markCorrect(item.name);
+    ss.placed[item.name]=true;
+    chipEl.classList.add('placed');
+    catBox.insertAdjacentHTML('beforeend', `<span class="chip-in-cat">${item.name}</span>`);
+    awardPoints(9,{target:catBox});
+    ss.selected=null;
+    document.querySelectorAll('.chip-item').forEach(el=>el.classList.remove('selected'));
+    if(Object.keys(ss.placed).length===ss.items.length){
+      document.getElementById('fbHost').innerHTML = `<div class="feedback good">✅ All prevention methods sorted correctly!</div>`+nextButtonHtml();
+    }
+  } else {
+    sfxWrong(); penalize(); markMissed(item.name);
+    const catEl = document.querySelector(`.sort-cat[data-cat="${cssEsc(cat)}"]`);
+    catEl.style.animation='shake .4s'; setTimeout(()=>catEl.style.animation='',400);
+  }
+}
+
+/* Vocabulary Chain (click in correct order) */
+function renderChain(step){
+  const shuffled = maybeShuffle(step.correct.map((t,i)=>({t,i})));
+  window._chainState = {correct:step.correct, order:[], pool:shuffled};
+  const slots = step.correct.map((_,i)=>`<div class="chain-slot" id="slot-${i}">?</div>`).join('<span class="chain-arrow">→</span>');
+  const pool = shuffled.map(item=>`<button class="opt" style="padding:10px 14px;" data-t="${item.t.replace(/"/g,'&quot;')}" onclick="chainPick(this,'${item.t.replace(/'/g,"\\\\'")}')">${item.t}</button>`).join('');
+  return `<p class="mission-brief">Click the concepts below in the order they logically connect.</p>
+    <div class="chain-row">${slots}</div>
+    <div class="chain-pool" id="chainPool">${pool}</div>
+    <div id="fbHost"></div>`;
+}
+function chainPick(btn, term){
+  const cs = window._chainState;
+  const expectedIdx = cs.order.length;
+  const expectedTerm = cs.correct[expectedIdx];
+  if(term === expectedTerm){
+    sfxCorrect();
+    cs.order.push(term);
+    const slot = document.getElementById('slot-'+expectedIdx);
+    slot.textContent = term; slot.classList.add('filled');
+    btn.disabled = true; btn.style.opacity=.3;
+    awardPoints(6,{target:slot});
+    if(cs.order.length === cs.correct.length){
+      document.getElementById('fbHost').innerHTML = `<div class="feedback good">✅ Chain complete! You connected the concepts correctly.</div>`+nextButtonHtml();
+    }
+  } else {
+    sfxWrong(); penalize();
+    btn.classList.add('wrong'); setTimeout(()=>btn.classList.remove('wrong'),400);
+  }
+}
+
+/* Rapid Recall — timer + quick MCQ */
+function renderFlashRecall(step){
+  window._flashState = {cards:step.cards, idx:0, timeLeft: state.timerEnabled?state.timerSeconds:9999, timerId:null, correctCount:0};
+  const html = `
+    <p class="mission-brief">⚡ Quick-fire! Discuss fast and answer as many as you can. Combo: <span class="combo" id="comboDisp">x${state.combo}</span></p>
+    ${state.timerEnabled?`<div class="timerBar"><div class="timerFill" id="rrTimerFill"></div></div><p style="text-align:center;font-family:var(--mono);" id="rrTimeText">${state.timerSeconds}s</p>`:''}
+    <div id="rrHost"></div>`;
+  setTimeout(()=>{ renderFlashCard(); if(state.timerEnabled) startRRTimer(); }, 0);
+  return html;
+}
+function startRRTimer(){
+  const fs = window._flashState;
+  const total = state.timerSeconds;
+  fs.timerId = setInterval(()=>{
+    fs.timeLeft--;
+    const fill = document.getElementById('rrTimerFill'); const txt=document.getElementById('rrTimeText');
+    if(fill) fill.style.width = Math.max(0,(fs.timeLeft/total)*100)+'%';
+    if(txt) txt.textContent = Math.max(0,fs.timeLeft)+'s';
+    if(fs.timeLeft<=0){ clearInterval(fs.timerId); endFlashRecall(); }
+  },1000);
+}
+function renderFlashCard(){
+  const fs = window._flashState;
+  if(fs.idx >= fs.cards.length){ endFlashRecall(); return; }
+  const card = fs.cards[fs.idx];
+  const opts = card.options.map((o,i)=>`<button class="opt" onclick="answerFlash(${i})">${o}</button>`).join('');
+  document.getElementById('rrHost').innerHTML = `<div class="qprompt">${linkVocab(card.prompt)}</div><div class="options">${opts}</div>`;
+}
+function answerFlash(i){
+  const fs = window._flashState;
+  const card = fs.cards[fs.idx];
+  const chosen = card.options[i];
+  if(chosen === card.answer){ sfxCorrect(); markCorrect(card.term); fs.correctCount++; awardPoints(7); }
+  else{ sfxWrong(); penalize(); markMissed(card.term); }
+  const comboDisp = document.getElementById('comboDisp'); if(comboDisp) comboDisp.textContent = 'x'+state.combo;
+  fs.idx++;
+  renderFlashCard();
+}
+function endFlashRecall(){
+  const fs = window._flashState;
+  if(fs.timerId) clearInterval(fs.timerId);
+  document.getElementById('rrHost').innerHTML = `<div class="feedback good">⏱ Time's up! You answered ${fs.correctCount} correctly out of ${fs.idx}.</div>`+nextButtonHtml();
+}
+
+/* Explain It — student explains aloud, teacher marks */
+function renderExplain(step){
+  const v = VOCAB[step.term];
+  window._explainStep = step;
+  return `<p class="mission-brief">One agent explains this term out loud to the class in their own words. Teacher, listen and mark below.</p>
+    <div class="explain-term">${v.icon} ${step.term}</div>
+    <div class="teacher-check-row">
+      <button class="check-btn yes" onclick="explainMark(true)">✅ Correct Explanation</button>
+      <button class="check-btn no" onclick="explainMark(false)">❌ Needs Review</button>
+    </div>
+    <div id="fbHost"></div>`;
+}
+function explainMark(good){
+  const step = window._explainStep;
+  const v = VOCAB[step.term];
+  if(good){ sfxCorrect(); markCorrect(step.term); const pts=awardPoints(14); 
+    document.getElementById('fbHost').innerHTML = `<div class="feedback good">✅ Great explanation! (+${pts} pts) Reference: ${v.def}</div>`+nextButtonHtml();
+  } else { sfxWrong(); penalize(); markMissed(step.term);
+    document.getElementById('fbHost').innerHTML = `<div class="feedback bad">📖 Reference definition: ${v.def}</div>`+nextButtonHtml();
+  }
+}
+
+/* Boss Battle — multi-part final case */
+function renderBoss(step){
+  const d = step.data;
+  window._bossState = {parts:{cause:false,transmission:false,symptoms:false,prevention:false}, data:d};
+  const causeOpts = maybeShuffle(['Human Papillomavirus','HIV','Bacteria']);
+  const transOpts = maybeShuffle(['Skin-to-skin contact','Mosquito bite','Airborne droplets']);
+  const sympOpts = maybeShuffle(['Often no symptoms; sometimes Genital Warts','Always a high fever','Broken bones']);
+  const prevOpts = maybeShuffle(['Vaccination and Barrier Methods','Only cough medicine','Avoiding sunlight']);
+  return `<div class="qprompt">🏆 FINAL CASE: An unnamed patient tests positive for a common virus linked to warts and, in some types, cancer. Solve the full case as a team.</div>
+    <div class="boss-parts">
+      ${bossPart('cause','Cause', causeOpts, 'Human Papillomavirus')}
+      ${bossPart('transmission','Transmission', transOpts, 'Skin-to-skin contact')}
+      ${bossPart('symptoms','Symptoms', sympOpts, 'Often no symptoms; sometimes Genital Warts')}
+      ${bossPart('prevention','Best Prevention', prevOpts, 'Vaccination and Barrier Methods')}
+    </div>
+    <div id="fbHost"></div>`;
+}
+function bossPart(key,label,opts,answer){
+  const btns = opts.map((o,i)=>`<button class="opt" onclick="bossAnswer('${key}','${o.replace(/'/g,"\\\\'")}','${answer.replace(/'/g,"\\\\'")}', this)">${o}</button>`).join('');
+  return `<div class="boss-part" id="boss-${key}"><h4>${label}</h4><div class="options">${btns}</div></div>`;
+}
+function bossAnswer(key, chosen, answer, btn){
+  const bs = window._bossState;
+  const container = document.getElementById('boss-'+key);
+  const buttons = container.querySelectorAll('.opt'); buttons.forEach(b=>b.disabled=true);
+  if(chosen===answer){
+    btn.classList.add('correct'); sfxCorrect(); bs.parts[key]=true; awardPoints(15,{target:btn});
+  } else {
+    btn.classList.add('wrong'); sfxWrong(); penalize();
+    buttons.forEach(b=>{ if(b.textContent===answer) b.classList.add('correct'); });
+  }
+  if(Object.values(bs.parts).every(v=>v)){
+    document.getElementById('fbHost').innerHTML = `<div class="feedback good">🏆 CASE SOLVED! The STI Intelligence Agency thanks you for your excellent investigation.</div>`+nextButtonHtml('Finish Case ▶');
+  }
+}
+
+function nextButtonHtml(label){
+  return `<div class="nextRow"><button class="next-btn" onclick="nextStep()">${label||'Next ▶'}</button></div>`;
+}
+
+/* ============================================================
+   START / INSTRUCTIONS SCREENS
+============================================================ */
+function renderStartScreen(){
+  document.getElementById('progressWrap').classList.add('hidden');
+  const host = document.getElementById('screenHost');
+  host.innerHTML = `
+  <div class="screen" id="screen-start">
+    <div class="badge-case">🕵️ CLASSIFIED — HEALTH INVESTIGATION UNIT</div>
+    <div class="title-anim typing">STI INTELLIGENCE AGENCY</div>
+    <div class="subtitle">Investigate. Educate. Prevent outbreaks. Earn your badge.</div>
+    <div>
+      <button class="big-btn" onclick="beginGame()">▶ Start Mission</button>
+      <button class="ghost-btn" onclick="showInstructions()">📜 Instructions</button>
+      <button class="ghost-btn" onclick="toggleTeacher()">🔧 Teacher Mode</button>
+    </div>
+    <p style="color:var(--text-dim); font-size:.85rem; margin-top:26px;">Two teams. One mouse each turn. Discuss every answer before clicking.</p>
+  </div>`;
+}
+function showInstructions(){
+  showModal(`
+    <button class="modal-close" onclick="closeModal()">✖</button>
+    <h3>📜 Field Manual</h3>
+    <p>1. Split the class into <strong>Team Alpha</strong> and <strong>Team Bravo</strong>.</p>
+    <p>2. One student per team controls the mouse — everyone else discusses the answer out loud first.</p>
+    <p>3. Every mission is a new "case." Read the case brief together before choosing.</p>
+    <p>4. Click any underlined blue word anytime to see its definition, pronunciation, and an example.</p>
+    <p>5. Earn Investigation Points, badges, and level up as a class. Finish all 9 missions to complete the investigation.</p>
+    <p>6. Teachers can open <strong>Teacher Mode</strong> (bottom-right) to skip, reveal, retime, or reset.</p>
+  `);
+}
+function beginGame(){
+  sfxClick();
+  startMission(0);
+}
+
+/* ============================================================
+   END SCREEN
+============================================================ */
+function renderEndScreen(){
+  document.getElementById('progressWrap').classList.add('hidden');
+  const totalTerms = VOCAB_KEYS.length;
+  const masteredTerms = VOCAB_KEYS.filter(k=>state.correctByTerm[k]>0).length;
+  const missedSorted = VOCAB_KEYS.slice().sort((a,b)=>(state.missed[b]||0)-(state.missed[a]||0)).filter(k=>state.missed[k]>0).slice(0,5);
+  const winner = state.scores.alpha===state.scores.bravo ? 'TIE — Both teams are elite agents!' : (state.scores.alpha>state.scores.bravo? 'TEAM ALPHA':'TEAM BRAVO')+' wins the investigation!';
+  const totalPts = state.scores.alpha+state.scores.bravo;
+  const rank = totalPts>400?'Chief Investigator': totalPts>250?'Senior Agent': totalPts>120?'Field Agent':'Cadet';
+  const host = document.getElementById('screenHost');
+  burstConfetti(90);
+  host.innerHTML = `
+  <div class="screen card" style="text-align:center;">
+    <div class="case-label">FINAL DEBRIEF</div>
+    <div class="mission-title">🏁 Investigation Complete</div>
+    <p class="mission-brief">${winner}</p>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="num">${state.scores.alpha}</div><div class="lbl">Team Alpha Points</div></div>
+      <div class="stat-box"><div class="num">${state.scores.bravo}</div><div class="lbl">Team Bravo Points</div></div>
+      <div class="stat-box"><div class="num">${masteredTerms}/${totalTerms}</div><div class="lbl">Vocabulary Mastered</div></div>
+      <div class="stat-box"><div class="num">${rank}</div><div class="lbl">Agency Rank</div></div>
+    </div>
+    ${missedSorted.length? `<p><strong>Words to review as a class:</strong> ${missedSorted.join(', ')}</p>`:'<p>No major review words — excellent work!</p>'}
+    <div class="badge-row">${state.badges.map(b=>`<div class="badge-pill">🏅 ${b}</div>`).join('')}</div>
+    <button class="big-btn" onclick="playAgain()">🔁 Play Again</button>
+    <button class="ghost-btn" onclick="showMasteryReport()">📊 Full Mastery Report</button>
+  </div>`;
+}
+function playAgain(){
+  state = {
+    team:"alpha", scores:{alpha:0,bravo:0}, xp:{alpha:0,bravo:0}, mastery:{}, correctByTerm:{}, missed:{},
+    badges:[], missionIndex:-1, missionsDone:[], timerEnabled:state.timerEnabled, timerSeconds:state.timerSeconds,
+    randomize:state.randomize, combo:0, totalCorrect:0, totalAnswered:0, currentSteps:[], currentStepIndex:0, awaitingReveal:null
+  };
+  VOCAB_KEYS.forEach(k=>{state.mastery[k]=0; state.correctByTerm[k]=0; state.missed[k]=0;});
+  updateScoreUI(); switchTeamIndicator();
+  renderStartScreen();
+}
+
+/* ============================================================
+   TEACHER MODE
+============================================================ */
+function toggleTeacher(){
+  document.getElementById('teacherPanel').classList.toggle('hidden');
+}
+function tSkip(){
+  if(state.missionIndex<0){ toast('Start the game first.'); return; }
+  finishMission();
+}
+function tReveal(){
+  const step = state.currentSteps[state.currentStepIndex];
+  if(!step){ toast('No active question.'); return; }
+  let ans = step.answer || (step.correct? step.correct.join(' → ') : null);
+  if(!ans && step.type==='sort'){ ans = step.items.map(i=>i.name+' → '+i.cat).join(', '); }
+  if(!ans && step.type==='match'){ ans = 'Each term matches its own definition.'; }
+  if(!ans && step.type==='boss'){ ans = 'Cause: Human Papillomavirus · Transmission: Skin-to-skin contact · Symptoms: Often none, sometimes warts · Prevention: Vaccination + Barrier Methods'; }
+  if(!ans && step.type==='explain'){ ans = VOCAB[step.term].def; }
+  toast('Answer: '+ans, 4000);
+}
+function tToggleTimer(){ state.timerEnabled = document.getElementById('tTimerToggle').checked; }
+function tSetTimer(){ state.timerSeconds = parseInt(document.getElementById('tTimerVal').value)||60; }
+function tSetRandom(){ state.randomize = document.getElementById('tRandom').checked; }
+function tSwitchTeam(){
+  state.team = state.team==='alpha' ? 'bravo':'alpha';
+  switchTeamIndicator();
+  toast('Active team: '+(state.team==='alpha'?'ALPHA':'BRAVO'));
+}
+function tResetGame(){
+  if(confirm('Reset the entire game? All progress will be cleared.')) playAgain();
+}
+function showVocabListModal(){
+  const rows = VOCAB_KEYS.map(k=>{
+    const v=VOCAB[k];
+    return `<p><strong>${v.icon} ${k}</strong>${v.expansion?' ('+v.expansion+')':''}: ${v.def}</p>`;
+  }).join('');
+  showModal(`<button class="modal-close" onclick="closeModal()">✖</button><h3>📖 Full Vocabulary List</h3>${rows}`);
+}
+function showMasteryReport(){
+  const rows = VOCAB_KEYS.map(k=>{
+    const c = state.correctByTerm[k]||0, m = state.missed[k]||0, exp = state.mastery[k]||0;
+    const status = exp===0?'Not yet seen': c>m?'✅ Mastered':(c===m&&c>0)?'⚠️ Practicing':'❌ Needs review';
+    return `<p><strong>${k}</strong> — seen ${exp}x, correct ${c}, missed ${m} — ${status}</p>`;
+  }).join('');
+  showModal(`<button class="modal-close" onclick="closeModal()">✖</button><h3>📊 Vocabulary Mastery Report</h3>${rows}`);
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+document.getElementById('tTimerVal').value = state.timerSeconds;
+updateScoreUI(); switchTeamIndicator();
+renderStartScreen();
+</script>
+</body>
+</html>
